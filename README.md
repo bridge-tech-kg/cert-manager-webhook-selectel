@@ -15,9 +15,11 @@ on top of upstream `master` at `99c77d2` (release v1.4.0 plus #41), with one cha
 
 Build changes: the Dockerfile cross-compiles (amd64 and arm64 without emulation), and the workflow `Image` pushes
 `ghcr.io/bridge-tech-kg/cert-manager-webhook-selectel:<tag>` on a tag `v*-bridge.*`. Upstream's chart and image
-release workflows are removed, so the fork publishes no chart: use upstream's chart 1.4.0 with
-`image.repository: ghcr.io/bridge-tech-kg/cert-manager-webhook-selectel` and `image.tag: v1.4.0-bridge.1`. The
-package must be public (the chart has no `imagePullSecrets`).
+release workflows are removed, so the fork publishes no chart: use upstream's chart 1.4.0 with your image and
+`image.tag: v1.4.0-bridge.1`. The package stays private (the org allows no public packages). mplc-infra's k8s-dev
+pulls a copy of the same multi-arch manifest from `cr.selcloud.ru/mplc-landings/cert-manager-webhook-selectel` and,
+since the chart has no `imagePullSecrets`, replaces the chart's ServiceAccount with one that has them
+(`gitops/platform/cert-manager-webhook-selectel`).
 
 Drop the fork for the upstream image once a release contains the fix.
 
