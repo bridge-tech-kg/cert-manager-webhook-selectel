@@ -1,13 +1,15 @@
-FROM golang:1.24.2-alpine3.21 AS build
-RUN apk add --no-cache git
+# Compiled on the build machine for each target platform (GOOS/GOARCH), and the final stage only copies files: an
+# arm64 image needs no emulation.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25 AS build
+ARG TARGETOS TARGETARCH
 WORKDIR /workspace
-ENV GO111MODULE=on
-COPY . .
+COPY go.mod go.sum ./
 RUN go mod download
-RUN CGO_ENABLED=0 go build -o webhook -ldflags '-w -extldflags "-static"' .
+COPY . .
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o webhook -ldflags '-s -w' .
 
 # ------------------------------
-FROM alpine:3.21.3
-RUN apk add --no-cache ca-certificates
+FROM alpine:3.25.1
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /workspace/webhook /usr/local/bin/webhook
 ENTRYPOINT ["webhook"]

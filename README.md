@@ -4,6 +4,23 @@
 
 Cert-manager ACME DNS webhook provider for Selectel.
 
+## Fork
+
+This is bridge-tech-kg's fork of [selectel/cert-manager-webhook-selectel](https://github.com/selectel/cert-manager-webhook-selectel),
+on top of upstream `master` at `99c77d2` (release v1.4.0 plus #41), with one change:
+
+- **Content-Type for the DNS API** (upstream PR #48, cherry-picked): since November 2026 the DNS v2 API answers 400
+  ("Input should be a valid dictionary or object") to record writes without `Content-Type: application/json`, and
+  `domains-go` sets none. v1.4.0 cannot create the TXT record.
+
+Build changes: the Dockerfile cross-compiles (amd64 and arm64 without emulation), and the workflow `Image` pushes
+`ghcr.io/bridge-tech-kg/cert-manager-webhook-selectel:<tag>` on a tag `v*-bridge.*`. Upstream's chart and image
+release workflows are removed, so the fork publishes no chart: use upstream's chart 1.4.0 with
+`image.repository: ghcr.io/bridge-tech-kg/cert-manager-webhook-selectel` and `image.tag: v1.4.0-bridge.1`. The
+package must be public (the chart has no `imagePullSecrets`).
+
+Drop the fork for the upstream image once a release contains the fix.
+
 ## Contents
 
 * [Issuing certificate in DNS Hosting (actual)](#issuing-certificate-in-dns-hosting-actual)
