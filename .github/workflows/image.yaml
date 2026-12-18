@@ -30,10 +30,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The Selectel registry the k8s-dev cluster pulls from (the org does not allow public ghcr packages). The same
+      # push token as mplc-core's REGISTRY_USERNAME / REGISTRY_TOKEN.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: cr.selcloud.ru
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ${{ env.IMAGE }}
+          images: |
+            ${{ env.IMAGE }}
+            cr.selcloud.ru/mplc-landings/cert-manager-webhook-selectel
           tags: |
             type=ref,event=tag
             type=sha,format=long
