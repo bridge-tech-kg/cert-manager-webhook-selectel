@@ -1,7 +1,7 @@
 # Builds the webhook image and pushes it to ghcr.io/<owner>/cert-manager-webhook-selectel on a fork tag
 # (v1.4.0-bridge.1: the upstream version, then the fork's own number). Upstream's tags (v1.4.0, ...) do not match,
 # so pushing them does not build anything.
-name: Image
+name: Image build
 
 on:
   push:
